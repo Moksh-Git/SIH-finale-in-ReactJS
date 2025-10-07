@@ -1,0 +1,627 @@
+<% layout('./layout/boilerplate') -%>
+
+<div class="pt-20">
+    <div class="glass-effect rounded-lg p-8 max-w-4xl mx-auto">
+        <h1 class="text-3xl font-nasa text-center mb-8 text-blue-400">Advanced Search</h1>
+
+        <!-- Global Language Selector -->
+        <div class="mb-6 flex justify-center">
+            <button type="button" id="globalLangToggleBtn" 
+                    class="flex items-center space-x-3 px-4 py-2 rounded-full bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                </svg>
+                <span id="globalCurrentLang">Input Language: हिंदी</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Floating Listening Indicator -->
+        <div id="listeningIndicator" class="fixed top-4 left-1/2 transform -translate-x-1/2 hidden z-50">
+            <div class="flex items-center space-x-3 bg-blue-500/20 backdrop-blur-md px-4 py-2 rounded-full border border-blue-400/30">
+                <div class="mic-animation">
+                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                              d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                </div>
+                <span class="text-blue-400 font-nasa" id="listeningStatus">Listening...</span>
+            </div>
+        </div>
+
+        <!-- Speech Recognition Modal -->
+        <div id="speechModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-40">
+            <div class="bg-space-dark/90 rounded-lg p-6 max-w-sm w-full mx-4 relative">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-nasa text-blue-400">Voice Input</h2>
+                    <button type="button"
+                            class="text-gray-400 hover:text-gray-200 p-2 rounded-full hover:bg-white/10 transition-all"
+                            id="closeModalBtn">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="text-center">
+                    <p class="text-gray-300" id="speechStatus">Speak now</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Form -->
+        <form class="space-y-6" action="/search" method="POST">
+            <!-- Form Header with Voice Button -->
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-nasa text-blue-400">Advanced Search</h1>
+                <div class="flex items-center gap-2">
+                    <div id="micStatus" class="hidden text-sm text-green-400 animate-pulse">
+                        Listening...
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- Basic Information -->
+            <div class="space-y-4">
+                <h2 class="text-xl font-nasa text-blue-400/80">Basic Information</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="relative">
+                        <div class="flex items-center">
+                            <input type="text" name="firstName" id="firstNameInput"
+                                class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all"
+                                placeholder="First Name / पहला नाम" 
+                                oninput="fetchSuggestions('firstName')"
+                                value="<%= typeof searchParams !== 'undefined' ? searchParams.firstName || '' : '' %>">
+                            <button type="button" id="voiceSearchButton" 
+                                    class="ml-2 p-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-full transition-all"
+                                    onclick="toggleSpeechRecognition()">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <ul id="firstNameSuggestionsList"
+                            class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md mt-1 absolute max-h-60 overflow-y-auto z-50"
+                            style="display: none;"></ul>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="flex items-center">
+                            <input type="text" name="middleName" id="middleNameInput"
+                                class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all"
+                                placeholder="Middle Name / मध्य नाम" 
+                                oninput="fetchSuggestions('middleName')"
+                                value="<%= typeof searchParams !== 'undefined' ? searchParams.middleName || '' : '' %>">
+                            <button type="button" 
+                                    class="ml-2 p-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-full transition-all voice-search-btn"
+                                    data-target="middleNameInput">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <ul id="middleNameSuggestionsList"
+                            class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md mt-1 absolute max-h-60 overflow-y-auto z-50"
+                            style="display: none;"></ul>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="flex items-center">
+                            <input type="text" name="lastName" id="lastNameInput"
+                                class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all"
+                                placeholder="Last Name / उपनाम" 
+                                oninput="fetchSuggestions('lastName')"
+                                value="<%= typeof searchParams !== 'undefined' ? searchParams.lastName || '' : '' %>">
+                            <button type="button" 
+                                    class="ml-2 p-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-full transition-all voice-search-btn"
+                                    data-target="lastNameInput">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <ul id="lastNameSuggestionsList"
+                            class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md mt-1 absolute max-h-60 overflow-y-auto z-50"
+                            style="display: none;"></ul>
+                    </div>
+                    <div class="relative">
+                        <label for="dob" class="block text-gray-400 mb-2">Date of Birth / जन्म तिथि</label>
+                        <input type="date" 
+                               id="dob"
+                               name="dob"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 [&::-webkit-calendar-picker-indicator]:opacity-0"
+                               onclick="this.nextElementSibling.click()"
+                               value="<%= typeof searchParams !== 'undefined' ? searchParams.dob || '' : '' %>">
+                        <input type="button"
+                               class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+                               onclick="this.previousElementSibling.showPicker()"
+                               style="border:none; background:transparent;">
+                        <svg class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <select name="gender"
+                            class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all">
+                        <option value="">Gender / लिंग</option>
+                        <option value="male" <%= typeof searchParams !== 'undefined' && searchParams.gender === 'male' ? 'selected' : '' %>>Male / पुरुष</option>
+                        <option value="female" <%= typeof searchParams !== 'undefined' && searchParams.gender === 'female' ? 'selected' : '' %>>Female / महिला</option>
+                        <option value="other" <%= typeof searchParams !== 'undefined' && searchParams.gender === 'other' ? 'selected' : '' %>>Others / अन्य</option>
+                    </select>
+                    <input type="text" name="occupation"
+                           class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all"
+                           placeholder="Occupation / पेशा"
+                           value="<%= typeof searchParams !== 'undefined' ? searchParams.occupation || '' : '' %>">
+                    <div class="relative">
+                        <input type="tel" 
+                               name="mNumber"
+                               id="mobileNumber"
+                               placeholder="Mobile Number / मोबाइल नंबर"
+                               pattern="[0-9]{10}"
+                               oninput="validateMobile(this)"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all"
+                               value="<%= typeof searchParams !== 'undefined' ? searchParams.mNumber || '' : '' %>">
+                        <p id="mobileFeedback" class="text-sm text-red-400 mt-1 hidden"></p>
+                    </div>
+                    <div class="relative">
+                        <input type="text" 
+                               id="aadharNumber" 
+                               name="aadharNumber" 
+                               pattern="\d{12}"
+                               maxlength="12"
+                               placeholder="Aadhar Number / आधार ंबर"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100">
+                        <div id="aadharFeedback" class="absolute mt-1 text-sm"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Physical Characteristics -->
+            <div class="space-y-4">
+                <h2 class="text-xl font-nasa text-blue-400/80">Physical Characteristics</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="number" name="appearance[height]"
+                           class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all"
+                           placeholder="Height (cm) / ऊंचाई"
+                           value="<%= typeof searchParams !== 'undefined' && searchParams.appearance ? searchParams.appearance.height || '' : '' %>">
+                    <input type="number" name="appearance[weight]"
+                           class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all"
+                           placeholder="Weight (kg) / वजन"
+                           value="<%= typeof searchParams !== 'undefined' && searchParams.appearance ? searchParams.appearance.weight || '' : '' %>">
+                    <select name="appearance[complexion]"
+                            class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all">
+                        <option value="">Complexion / रंग</option>
+                        <option value="fair" <%= typeof searchParams !== 'undefined' && searchParams.appearance && searchParams.appearance.complexion === 'fair' ? 'selected' : '' %>>Fair / गरा</option>
+                        <option value="medium" <%= typeof searchParams !== 'undefined' && searchParams.appearance && searchParams.appearance.complexion === 'medium' ? 'selected' : '' %>>Medium / साँ</option>
+                        <option value="dark" <%= typeof searchParams !== 'undefined' && searchParams.appearance && searchParams.appearance.complexion === 'dark' ? 'selected' : '' %>>Dark / काला</option>
+                    </select>
+                    <select name="appearance[build]"
+                            class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all">
+                        <option value="">Build / शारीरिक बनावट</option>
+                        <option value="slim" <%= typeof searchParams !== 'undefined' && searchParams.appearance && searchParams.appearance.build === 'slim' ? 'selected' : '' %>>Slim / पतला</option>
+                        <option value="average" <%= typeof searchParams !== 'undefined' && searchParams.appearance && searchParams.appearance.build === 'average' ? 'selected' : '' %>>Average / सामान्य</option>
+                        <option value="athletic" <%= typeof searchParams !== 'undefined' && searchParams.appearance && searchParams.appearance.build === 'athletic' ? 'selected' : '' %>>Athletic / एथलेटिक</option>
+                        <option value="heavy" <%= typeof searchParams !== 'undefined' && searchParams.appearance && searchParams.appearance.build === 'heavy' ? 'selected' : '' %>>Heavy / भारी</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Address Information -->
+            <div class="space-y-4">
+                <h2 class="text-xl font-nasa text-blue-400/80">Address Information</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" name="address[location]"
+                           class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all"
+                           placeholder="Location / स्थान"
+                           value="<%= typeof searchParams !== 'undefined' && searchParams.address ? searchParams.address.location || '' : '' %>">
+                    <input type="text" name="address[city]"
+                           class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all"
+                           placeholder="City / शहर"
+                           value="<%= typeof searchParams !== 'undefined' && searchParams.address ? searchParams.address.city || '' : '' %>">
+                    <input type="text" name="address[district]"
+                           class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all"
+                           placeholder="District / जिला"
+                           value="<%= typeof searchParams !== 'undefined' && searchParams.address ? searchParams.address.district || '' : '' %>">
+                    <input type="text" name="address[state]"
+                           class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all"
+                           placeholder="State / राज्य"
+                           value="<%= typeof searchParams !== 'undefined' && searchParams.address ? searchParams.address.state || '' : '' %>">
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-6">
+                <button type="submit" 
+                        class="bg-blue-500 hover:bg-blue-600 text-white font-nasa px-8 py-3 rounded-md transition-all transform hover:scale-105">
+                    Search / खोजें
+                </button>
+            </div>
+        </form>
+
+        <!-- Results Section -->
+        <% if (profiles && profiles.length > 0) { %>
+            <div id="searchResults" class="mt-12 space-y-6">
+                <% profiles.forEach(profile => { %>
+                    <div class="glass-effect rounded-lg p-6 hover:border-blue-400/50 transition-all">
+                        <div class="flex items-start space-x-6">
+                            <div class="w-24 h-24 rounded-lg overflow-hidden glass-effect profile-image">
+                                <img src="<%= profile.images?.find(img => img.type === 'profile')?.url || '/images/default-profile.png' %>" 
+                                     alt="Profile Photo"
+                                     class="w-full h-full object-cover"
+                                     onerror="this.src='/images/default-profile.png'">
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h3 class="text-xl font-nasa text-blue-400">
+                                            <%= profile.firstNameEnglish %> <%= profile.middleNameEnglish ? profile.middleNameEnglish + ' ' : '' %><%= profile.lastNameEnglish %>
+                                            <span class="text-sm text-gray-400">(<%= profile.firstNameHindi %> <%= profile.middleNameHindi ? profile.middleNameHindi + ' ' : '' %><%= profile.lastNameHindi %>)</span>
+                                        </h3>
+                                        <p class="text-gray-400 mt-1">
+                                            <%= profile.occupationEnglish || 'Occupation not specified' %>
+                                            <% if (profile.occupationHindi) { %>
+                                                <span class="text-sm">(<%= profile.occupationHindi %>)</span>
+                                            <% } %>
+                                        </p>
+                                    </div>
+                                    <span class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-sm">
+                                        score: <%= profile.matchPercentage %>
+                                    </span>
+                                </div>
+
+                                <!-- Matching Attributes Tags -->
+                                <div class="flex flex-wrap gap-2 mt-3">
+                                    <% if (profile.scores?.name?.firstName?.raw > 0) { %>
+                                        <span class="bg-green-500/10 text-green-400 text-xs px-2 py-1 rounded-full">
+                                            First Name: <%= profile.scores.name.firstName.raw.toFixed(1) %>%
+                                        </span>
+                                    <% } %>
+                                    <% if (profile.scores?.name?.middleName?.raw > 0) { %>
+                                        <span class="bg-green-500/10 text-green-400 text-xs px-2 py-1 rounded-full">
+                                            Middle Name: <%= profile.scores.name.middleName.raw.toFixed(1) %>%
+                                        </span>
+                                    <% } %>
+                                    <% if (profile.scores?.name?.lastName?.raw > 0) { %>
+                                        <span class="bg-green-500/10 text-green-400 text-xs px-2 py-1 rounded-full">
+                                            Last Name: <%= profile.scores.name.lastName.raw.toFixed(1) %>%
+                                        </span>
+                                    <% } %>
+                                    
+                                    <% if (profile.scores?.personal?.dob > 0) { %>
+                                        <span class="bg-blue-500/10 text-blue-400 text-xs px-2 py-1 rounded-full">
+                                            DOB
+                                        </span>
+                                    <% } %>
+                                    <% if (profile.scores?.personal?.mNumber > 0) { %>
+                                        <span class="bg-blue-500/10 text-blue-400 text-xs px-2 py-1 rounded-full">
+                                            Mobile No.
+                                        </span>
+                                    <% } %>
+                                    <% if (profile.scores?.personal?.occupation > 0) { %>
+                                        <span class="bg-blue-500/10 text-blue-400 text-xs px-2 py-1 rounded-full">
+                                            Occupation
+                                        </span>
+                                    <% } %>
+                                    <% if (profile.scores?.address?.district > 0) { %>
+                                        <span class="bg-purple-500/10 text-purple-400 text-xs px-2 py-1 rounded-full">
+                                            District
+                                        </span>
+                                    <% } %>
+                                    <% if (profile.scores?.address?.city > 0) { %>
+                                        <span class="bg-purple-500/10 text-purple-400 text-xs px-2 py-1 rounded-full">
+                                            City
+                                        </span>
+                                    <% } %>
+                                    
+                                    <% if (profile.scores?.appearance?.height > 0) { %>
+                                        <span class="bg-yellow-500/10 text-yellow-400 text-xs px-2 py-1 rounded-full">
+                                            Height
+                                        </span>
+                                    <% } %>
+                                    <% if (profile.scores?.appearance?.weight > 0) { %>
+                                        <span class="bg-yellow-500/10 text-yellow-400 text-xs px-2 py-1 rounded-full">
+                                            Weight
+                                        </span>
+                                    <% } %>
+                                    <% if (profile.scores?.appearance?.complexion > 0) { %>
+                                        <span class="bg-yellow-500/10 text-yellow-400 text-xs px-2 py-1 rounded-full">
+                                            Complexion
+                                        </span>
+                                    <% } %>
+                                    <% if (profile.scores?.appearance?.build > 0) { %>
+                                        <span class="bg-yellow-500/10 text-yellow-400 text-xs px-2 py-1 rounded-full">
+                                            Build
+                                        </span>
+                                    <% } %>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                    <div class="space-y-2">
+                                        <p><span class="text-gray-400">Gender:</span> <%= profile.gender %></p>
+                                        <p><span class="text-gray-400">DOB:</span> <%= new Date(profile.dob).toLocaleDateString() %></p>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <p><span class="text-gray-400">Mobile:</span> <%= profile.mNumber %></p>
+                                        <p><span class="text-gray-400">ID:</span> <%= profile.id %></p>
+                                    </div>
+                                </div>
+                                <!-- Add Action Buttons -->
+                                <div class="flex justify-end mt-4 space-x-3">
+                                    <a href="/record/<%= profile.id %>" 
+                                       class="bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 font-nasa px-4 py-2 rounded-md transition-all flex items-center">
+                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
+                                        View Details
+                                    </a>
+                                    <a href="/record/<%= profile.id %>/edit"
+                                       class="bg-green-500/20 hover:bg-green-500/30 text-green-400 font-nasa px-4 py-2 rounded-md transition-all flex items-center">
+                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        </svg>
+                                        Edit
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } else if (profiles) { %>
+            <div id="searchResults" class="mt-8 text-center text-gray-400">
+                No profiles found. Please adjust your search criteria.
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+    console.log('Search page script loaded');
+
+    // Add input event listeners for all name fields
+    const firstNameInput = document.getElementById('firstNameInput');
+    const middleNameInput = document.getElementById('middleNameInput');
+    const lastNameInput = document.getElementById('lastNameInput');
+
+    firstNameInput.addEventListener('input', () => {
+        console.log('First name input changed:', firstNameInput.value);
+        fetchSuggestions('firstName');
+    });
+
+    middleNameInput.addEventListener('input', () => {
+        console.log('Middle name input changed:', middleNameInput.value);
+        fetchSuggestions('middleName');
+    });
+
+    lastNameInput.addEventListener('input', () => {
+        console.log('Last name input changed:', lastNameInput.value);
+        fetchSuggestions('lastName');
+    });
+
+    // Update fetchSuggestions function with debugging
+    async function fetchSuggestions(type) {
+        const input = document.getElementById(`${type}Input`).value;
+        console.log(`Fetching suggestions for ${type}:`, input);
+        
+        const suggestionsList = document.getElementById(`${type}SuggestionsList`);
+        const otherTypes = ['firstName', 'middleName', 'lastName'].filter(t => t !== type);
+        
+        // Hide other suggestion lists
+        otherTypes.forEach(otherType => {
+            const otherList = document.getElementById(`${otherType}SuggestionsList`);
+            if (otherList) otherList.style.display = 'none';
+        });
+
+        if (input.trim().length < 2) {
+            console.log('Input too short, hiding suggestions');
+            suggestionsList.style.display = 'none';
+            return;
+        }
+
+        try {
+            console.log('Making API request...');
+            const response = await fetch(`/api/suggestions?type=${type}&query=${encodeURIComponent(input)}`);
+            console.log('API response:', response);
+            
+            if (!response.ok) {
+                throw new Error(`Failed to fetch suggestions: ${response.status} ${response.statusText}`);
+            }
+            
+            const suggestions = await response.json();
+            console.log('Received suggestions:', suggestions);
+            
+            if (suggestions.length > 0) {
+                suggestionsList.innerHTML = suggestions.map(suggestion => {
+                    const nameField = type === 'firstName' ? 'firstNameEnglish' :
+                                    type === 'middleName' ? 'middleNameEnglish' : 'lastNameEnglish';
+                    const hindiField = type === 'firstName' ? 'firstNameHindi' :
+                                     type === 'middleName' ? 'middleNameHindi' : 'lastNameHindi';
+                    
+                    const displayName = `${suggestion[nameField] || ''} / ${suggestion[hindiField] || ''}`;
+                    const selectValue = suggestion[nameField];
+                        
+                    return `
+                        <li class="px-4 py-2 cursor-pointer hover:bg-blue-400/10 transition-all text-white"
+                            onclick="selectSuggestion('${type}', '${selectValue}')">
+                            ${displayName}
+                        </li>
+                    `;
+                }).join('');
+                suggestionsList.style.display = 'block';
+            } else {
+                console.log('No suggestions found');
+                suggestionsList.style.display = 'none';
+            }
+        } catch (error) {
+            console.error('Error fetching suggestions:', error);
+            suggestionsList.style.display = 'none';
+        }
+    }
+
+    // Function to handle suggestion selection
+    function selectSuggestion(type, value) {
+        console.log(`Selecting suggestion for ${type}:`, value);
+        const input = document.getElementById(`${type}Input`);
+        input.value = value;
+        document.getElementById(`${type}SuggestionsList`).style.display = 'none';
+    }
+
+    // Add click event listener to document to hide suggestions when clicking outside
+    document.addEventListener('click', function(e) {
+        const suggestionLists = ['firstName', 'middleName', 'lastName'].map(type => 
+            document.getElementById(`${type}SuggestionsList`)
+        );
+        const inputs = ['firstName', 'middleName', 'lastName'].map(type => 
+            document.getElementById(`${type}Input`)
+        );
+
+        if (!inputs.includes(e.target)) {
+            suggestionLists.forEach(list => {
+                if (list) list.style.display = 'none';
+            });
+        }
+    });
+
+    function validateAadhar(input) {
+        const feedback = document.getElementById('aadharFeedback');
+        const value = input.value.replace(/\D/g, ''); // Remove non-digits
+        input.value = value; // Update input to show only digits
+
+        if (value.length === 0) {
+            feedback.classList.add('hidden');
+            input.classList.remove('border-red-400', 'border-green-400');
+            return;
+        }
+
+        if (value.length !== 12) {
+            feedback.textContent = `Please enter 12 digits. Current length: ${value.length} digits`;
+            feedback.classList.remove('hidden');
+            feedback.classList.remove('text-green-400');
+            feedback.classList.add('text-red-400');
+            input.classList.add('border-red-400');
+            input.classList.remove('border-green-400');
+        } else {
+            feedback.textContent = 'Valid Aadhar number format';
+            feedback.classList.remove('hidden');
+            feedback.classList.remove('text-red-400');
+            feedback.classList.add('text-green-400');
+            input.classList.remove('border-red-400');
+            input.classList.add('border-green-400');
+        }
+    }
+
+    function validateMobile(input) {
+        const feedback = document.getElementById('mobileFeedback');
+        const value = input.value.replace(/\D/g, ''); // Remove non-digits
+        input.value = value; // Update input to show only digits
+
+        if (value.length === 0) {
+            feedback.classList.add('hidden');
+            input.classList.remove('border-red-400', 'border-green-400');
+            return;
+        }
+
+        if (value.length !== 10) {
+            feedback.textContent = `Please enter 10 digits. Current length: ${value.length} digits`;
+            feedback.classList.remove('hidden');
+            feedback.classList.remove('text-green-400');
+            feedback.classList.add('text-red-400');
+            input.classList.add('border-red-400');
+            input.classList.remove('border-green-400');
+        } else {
+            feedback.textContent = 'Valid mobile number format';
+            feedback.classList.remove('hidden');
+            feedback.classList.remove('text-red-400');
+            feedback.classList.add('text-green-400');
+            input.classList.remove('border-red-400');
+            input.classList.add('border-green-400');
+        }
+    }
+
+    // Add auto-scroll to results when they are present
+    document.addEventListener('DOMContentLoaded', function() {
+        if (document.getElementById('searchResults')) {
+            document.getElementById('searchResults').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    });
+
+    const aadharInput = document.getElementById('aadharNumber');
+    const aadharFeedback = document.getElementById('aadharFeedback');
+
+    let debounceTimer;
+
+    aadharInput.addEventListener('input', function(e) {
+        const aadharNumber = e.target.value.trim();
+        
+        // Clear previous feedback
+        aadharFeedback.textContent = '';
+        aadharFeedback.className = 'absolute mt-1 text-sm';
+
+        // Clear previous timer
+        clearTimeout(debounceTimer);
+
+        // Only check if we have exactly 12 digits
+        if (aadharNumber.length === 12 && /^\d{12}$/.test(aadharNumber)) {
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const response = await fetch(`/api/profiles/check-aadhar?aadharNumber=${aadharNumber}`);
+                    const data = await response.json();
+
+                    if (data.exists) {
+                        aadharFeedback.textContent = 'Profile with this Aadhar number exists';
+                        aadharFeedback.className = 'absolute mt-1 text-sm text-green-400';
+                    } else {
+                        aadharFeedback.textContent = 'No profile found with this Aadhar number';
+                        aadharFeedback.className = 'absolute mt-1 text-sm text-red-400';
+                    }
+                } catch (error) {
+                    console.error('Error checking Aadhar:', error);
+                }
+            }, 300); // Debounce for 300ms
+        } else if (aadharNumber.length > 0) {
+            aadharFeedback.textContent = 'Please enter a valid 12-digit Aadhar number';
+            aadharFeedback.className = 'absolute mt-1 text-sm text-yellow-400';
+        }
+    });
+</script>
+
+<style>
+    @keyframes micPulse {
+        0% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.2); opacity: 0.8; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    .mic-animation svg {
+        animation: micPulse 1.5s ease-in-out infinite;
+    }
+    #closeModalBtn {
+        transition: all 0.2s ease-in-out;
+    }
+    #closeModalBtn:hover {
+        transform: scale(1.1);
+    }
+    .voice-search-btn:hover svg {
+        transform: scale(1.1);
+    }
+    .voice-search-btn svg {
+        transition: transform 0.2s ease-in-out;
+    }
+    #globalLangToggleBtn {
+        transition: all 0.2s ease-in-out;
+    }
+    #globalLangToggleBtn:hover {
+        transform: scale(1.05);
+    }
+    #listeningIndicator {
+        transition: all 0.3s ease-in-out;
+    }
+</style>
+
+<script src="/js/suggestions.js"></script>
+<script src="/js/voiceSearch.js"></script>
+</body>
+</html>

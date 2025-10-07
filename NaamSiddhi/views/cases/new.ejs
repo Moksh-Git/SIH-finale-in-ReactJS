@@ -1,0 +1,270 @@
+<%- layout('./layout/boilerplate') -%>
+
+<div class="pt-20">
+    <div class="glass-effect rounded-lg p-8 max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-nasa text-blue-400">Create New Case / नया केस बनाएं</h1>
+            <a href="/" class="bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 font-nasa px-4 py-2 rounded-md transition-all">
+                Back to Dashboard
+            </a>
+        </div>
+
+        <form action="/cases" method="POST" class="space-y-8">
+            <style>
+                .required-field::placeholder {
+                    background: linear-gradient(to right, 
+                        #9ca3af 0%, 
+                        #9ca3af calc(100% - 8px), 
+                        #ef4444 calc(100% - 8px), 
+                        #ef4444 100%);
+                    -webkit-background-clip: text;
+                    background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                }
+                .required-select {
+                    color: #9ca3af;
+                }
+                .required-select option:first-child {
+                    background: linear-gradient(to right, 
+                        #9ca3af 0%, 
+                        #9ca3af calc(100% - 8px), 
+                        #ef4444 calc(100% - 8px), 
+                        #ef4444 100%);
+                    -webkit-background-clip: text;
+                    background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                }
+            </style>
+
+            <!-- Reporter Details Section -->
+            <div class="space-y-6">
+                <h2 class="text-xl font-nasa text-blue-400/80">Reporter Details / रिपोर्टर का विवरण</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2">
+                        <input type="text" name="reporterName" 
+                               placeholder="Enter reporter name / रिपोर्टर का नाम दर्ज करें *"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-field"
+                               required>
+                    </div>
+                    <div>
+                        <div class="relative">
+                            <input type="tel" 
+                                   name="reporterContact"
+                                   id="reporterContact"
+                                   placeholder="Enter contact number / संपर्क नंबर दर्ज करें *"
+                                   class="w-full bg-space-dark/50 border rounded-md px-4 py-2 focus:outline-none transition-all text-gray-100 peer required-field"
+                                   pattern="[6-9]\d{9}"
+                                   title="Please enter a valid 10-digit mobile number starting with 6-9"
+                                   maxlength="10"
+                                   oninput="validateMobileNumber(this)"
+                                   required>
+                            <div class="hidden peer-invalid:block text-red-400 text-xs mt-1">
+                                Please enter a valid 10-digit mobile number starting with 6-9
+                            </div>
+                            <div class="hidden peer-valid:block text-green-400 text-xs mt-1">
+                                Valid mobile number format
+                            </div>
+                            <!-- Success Icon -->
+                            <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-green-400 hidden peer-valid:block" 
+                                 fill="none" 
+                                 stroke="currentColor" 
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" 
+                                      stroke-linejoin="round" 
+                                      stroke-width="2" 
+                                      d="M5 13l4 4L19 7" />
+                            </svg>
+                            <!-- Error Icon -->
+                            <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-red-400 hidden peer-invalid:peer-dirty:block" 
+                                 fill="none" 
+                                 stroke="currentColor" 
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" 
+                                      stroke-linejoin="round" 
+                                      stroke-width="2" 
+                                      d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <input type="email" name="reporterEmail"
+                               placeholder="Enter email / ईमेल दर्ज करें"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100">
+                    </div>
+                    <div>
+                        <select name="reporterIdType"
+                                class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100">
+                            <option value="" disabled selected>Select ID Type / पहचान प्रकार चुनें</option>
+                            <option value="aadhar">Aadhar Card</option>
+                            <option value="pan">PAN Card</option>
+                            <option value="voter">Voter ID</option>
+                            <option value="driving">Driving License</option>
+                            <option value="passport">Passport</option>
+                        </select>
+                    </div>
+                    <div>
+                        <input type="text" name="reporterIdNumber"
+                               placeholder="Enter ID number / पहचान संख्या दर्ज करें"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100">
+                    </div>
+                    <div class="md:col-span-2">
+                        <input type="text" name="reporterAddress"
+                               placeholder="Enter address / पता दर्ज करें *"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-field"
+                               required>
+                    </div>
+                    <div>
+                        <input type="text" name="reporterCity"
+                               placeholder="Enter city / शहर दर्ज करें *"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-field"
+                               required>
+                    </div>
+                    <div>
+                        <input type="text" name="reporterDistrict"
+                               placeholder="Enter district / जिला दर्ज करें *"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-field"
+                               required>
+                    </div>
+                    <div>
+                        <input type="text" name="reporterState"
+                               placeholder="Enter state / राज्य दर्ज करें *"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-field"
+                               required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Case Information Section -->
+            <div class="space-y-6">
+                <h2 class="text-xl font-nasa text-blue-400/80">Case Information / केस की जानकारी</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <select id="caseType" name="caseType" 
+                                class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-select"
+                                required>
+                            <option value="" disabled selected>Select Case Type / केस का प्रकार चुनें *</option>
+                            <option value="criminal">Criminal Case / आपराधिक मामला</option>
+                            <option value="civil">Civil Case / दीवानी मामला</option>
+                            <option value="domestic">Domestic Violence / घरेलू हिंसा</option>
+                            <option value="cybercrime">Cybercrime / साइबर अपराध</option>
+                            <option value="other">Other / अन्य</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select id="priority" name="priority" 
+                                class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-select"
+                                required>
+                            <option value="" disabled selected>Select Priority Level / प्राथमिकता स्तर चुनें *</option>
+                            <option value="low">Low / कम</option>
+                            <option value="medium">Medium / मध्यम</option>
+                            <option value="high">High / उच्च</option>
+                            <option value="urgent">Urgent / अत्यावश्यक</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Incident Details Section -->
+            <div class="space-y-6">
+                <h2 class="text-xl font-nasa text-blue-400/80">Incident Details / घटना का विवरण</h2>
+                <div class="space-y-4">
+                    <div>
+                        <div class="relative">
+                            <input type="date" 
+                                   id="incidentDate" 
+                                   name="incidentDate" 
+                                   placeholder="Date of Incident / घटना की तिथि *"
+                                   class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 [&::-webkit-calendar-picker-indicator]:opacity-0 required-field"
+                                   required>
+                            <svg class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <textarea id="description" name="description" rows="4" 
+                                  class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-field"
+                                  placeholder="Provide detailed description of the incident / घटना का विस्तृत विवरण प्रदान करें *" 
+                                  required></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Details -->
+            <div class="space-y-6">
+                <h2 class="text-xl font-nasa text-blue-400/80">Incident Location / घटना स्थल</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2">
+                        <input type="text" id="location" name="location" 
+                               placeholder="Enter location address / स्थान का पता दर्ज करें *"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-field"
+                               required>
+                    </div>
+                    <div>
+                        <input type="text" id="city" name="city" 
+                               placeholder="Enter city / शहर दर्ज करें *"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-field"
+                               required>
+                    </div>
+                    <div>
+                        <input type="text" id="district" name="district" 
+                               placeholder="Enter district / जिला दर्ज करें *"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-field"
+                               required>
+                    </div>
+                    <div>
+                        <input type="text" id="state" name="state" 
+                               placeholder="Enter state / राज्य दर्ज करें *"
+                               class="w-full bg-space-dark/50 border border-blue-400/30 rounded-md px-4 py-2 focus:outline-none focus:border-blue-400 transition-all text-gray-100 required-field"
+                               required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="flex justify-center pt-6">
+                <button type="submit" 
+                        class="bg-blue-500 hover:bg-blue-600 text-white font-nasa px-8 py-3 rounded-md transition-all transform hover:scale-105 hover:shadow-lg hover:shadow-blue-500/20">
+                    Create Case / केस बनाएं
+                </button>
+            </div>
+        </form>
+    </div>
+</div> 
+
+<script>
+function validateMobileNumber(input) {
+    // Remove any non-numeric characters
+    input.value = input.value.replace(/[^0-9]/g, '').slice(0, 10);
+    
+    // Get the current value
+    const value = input.value;
+    
+    // Check if it's a valid mobile number
+    const isValid = /^[6-9]\d{9}$/.test(value);
+    
+    // Add or remove validation classes
+    if (value.length > 0) {
+        if (isValid) {
+            input.classList.remove('border-red-400/50');
+            input.classList.add('border-green-400/50');
+        } else {
+            input.classList.remove('border-green-400/50');
+            input.classList.add('border-red-400/50');
+        }
+    } else {
+        input.classList.remove('border-red-400/50', 'border-green-400/50');
+        input.classList.add('border-blue-400/30');
+    }
+}
+
+// Add event listener when document is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    const mobileInput = document.getElementById('reporterContact');
+    if (mobileInput) {
+        mobileInput.addEventListener('input', function() {
+            validateMobileNumber(this);
+        });
+    }
+});
+</script> 
